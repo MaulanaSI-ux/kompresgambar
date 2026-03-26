@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squeezer Pro v2 - Image Compressor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 18px; width: 18px; border-radius: 50%; background: #3b82f6; cursor: pointer; border: 3px solid #fff; box-shadow: 0 0 10px rgba(59,130,246,0.5); }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 md:p-10 text-slate-200">
+
+    <div class="w-full max-w-4xl glass p-6 md:p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
+        
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent italic tracking-tighter">
+                SQUEEZER PRO <span class="text-xs bg-blue-500 text-white px-2 py-1 rounded-full not-italic tracking-normal align-middle ml-2">V2.0</span>
+            </h1>
+            <p class="text-slate-400 mt-2 text-sm uppercase tracking-widest font-semibold opacity-60">Privacy-First Compression</p>
+        </div>
+
+        <div id="uploadSection" class="space-y-4">
+            <div id="dropZone" class="group cursor-pointer border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-[2rem] p-16 transition-all bg-slate-800/30 text-center hover:bg-blue-500/5">
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+                <div class="text-slate-500 group-hover:text-blue-400 transition-colors">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-20 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <p class="text-lg font-bold">Pilih atau Taruh Foto di Sini</p>
+                    <p class="text-xs mt-1 opacity-50">JPG, PNG, atau WEBP (Max 50MB)</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="editorSection" class="hidden animate-fade-in grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-5 space-y-8">
+                <div class="bg-slate-800/50 p-6 rounded-3xl border border-slate-700">
+                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-4 text-center">Setelan Kompresi</label>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-sm mb-3">
+                                <span class="font-bold text-slate-300">Kualitas</span>
+                                <span id="qVal" class="text-blue-400 font-black text-lg">75%</span>
+                            </div>
+                            <input type="range" id="quality" min="5" max="100" value="75" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                        </div>
+
+                        <label class="flex items-center gap-3 p-3 bg-slate-900/50 rounded-2xl border border-slate-700 cursor-pointer hover:bg-slate-900 transition-colors">
+                            <input type="checkbox" id="autoResize" checked class="w-5 h-5 rounded-lg border-slate-700 bg-slate-800 text-blue-500 focus:ring-blue-500">
+                            <span class="text-xs font-semibold text-slate-300">Auto-Resize (Max 1920px)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="changeBtn" class="w-full py-4 border-2 border-slate-700 hover:border-red-500/50 hover:text-red-400 text-slate-400 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Ganti Gambar Lain
+                </button>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center space-y-2">
+                        <div class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Asli</div>
+                        <div id="sizeOrig" class="text-sm font-bold bg-slate-800 py-1 rounded-full">0 KB</div>
+                        <div class="aspect-square rounded-3xl overflow-hidden border border-slate-800 bg-black">
+                            <img id="imgOrig" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                    <div class="text-center space-y-2">
+                        <div class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em]">Hasil</div>
+                        <div id="sizeNew" class="text-sm font-bold bg-emerald-500/20 text-emerald-400 py-1 rounded-full tracking-tighter">0 KB</div>
+                        <div class="aspect-square rounded-3xl overflow-hidden border-2 border-emerald-500/30 bg-black shadow-lg shadow-emerald-500/10">
+                            <img id="imgNew" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="savingsTag" class="text-center py-3 rounded-2xl text-xs font-black uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+                    --
+                </div>
+
+                <a id="downloadBtn" class="block w-full bg-blue-600 hover:bg-blue-500 text-white text-center py-5 rounded-3xl font-black transition-all transform hover:-translate-y-1 shadow-xl shadow-blue-500/20 uppercase tracking-widest text-sm">
+                    Simpan Hasil Kompres
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const uploadSection = document.getElementById('uploadSection');
+        const editorSection = document.getElementById('editorSection');
+        const changeBtn = document.getElementById('changeBtn');
+        const qualityInput = document.getElementById('quality');
+        const autoResize = document.getElementById('autoResize');
+
+        let activeImg = null;
+        let originalSize = 0;
+        let originalFileName = "";
+
+        // Pemicu Klik Dropzone
+        dropZone.onclick = () => fileInput.click();
+
+        // Fungsi Reset & Ganti Gambar
+        changeBtn.onclick = () => {
+            fileInput.value = ""; // Clear input file
+            fileInput.click();    // Buka folder lagi
+        };
+
+        function compress() {
+            if (!activeImg) return;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            let width = activeImg.width;
+            let height = activeImg.height;
+
+            if (autoResize.checked && width > 1920) {
+                const ratio = 1920 / width;
+                width = 1920;
+                height = activeImg.height * ratio;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(activeImg, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', qualityInput.value / 100);
+            document.getElementById('imgNew').src = dataUrl;
+            
+            const head = 'data:image/jpeg;base64,';
+            const finalSize = Math.round((dataUrl.length - head.length) * 3 / 4);
+            
+            // Update UI
+            document.getElementById('sizeNew').innerText = (finalSize / 1024).toFixed(1) + " KB";
+            const savings = Math.max(0, ((originalSize - finalSize) / originalSize * 100).toFixed(0));
+            document.getElementById('savingsTag').innerText = `BERHASIL DIHEMAT: ${savings}%`;
+
+            const dl = document.getElementById('downloadBtn');
+            dl.href = dataUrl;
+            dl.download = `SQUEEZED_${originalFileName}.jpg`;
+        }
+
+        fileInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+// --- FITUR BARU: SAFETY GUARD ---
+            const MAX_SIZE_MB = 50; // Lo bisa atur batasnya di sini (misal 50MB)
+            const fileInMB = file.size / (1024 * 1024);
+
+            if (fileInMB > MAX_SIZE_MB) {
+            alert(`⚠️ WADUH BOS! Filenya kegedean (${fileInMB.toFixed(1)} MB).\n\nBatas aman buat browser itu ${MAX_SIZE_MB} MB aja. Jangan dipaksa, nanti browser lo 'meninggoy' 🗿`);
+            fileInput.value = ""; // Reset input biar gak lanjut proses
+            return; 
+        }
+            originalSize = file.size;
+            originalFileName = file.name.split('.')[0].toUpperCase();
+            document.getElementById('sizeOrig').innerText = (file.size / 1024).toFixed(1) + " KB";
+            
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (event) => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    activeImg = img;
+                    document.getElementById('imgOrig').src = event.target.result;
+                    uploadSection.classList.add('hidden');
+                    editorSection.classList.remove('hidden');
+                    compress();
+                };
+            };
+        };
+
+        qualityInput.oninput = (e) => {
+            document.getElementById('qVal').innerText = e.target.value + "%";
+            compress();
+        };
+
+        autoResize.onchange = compress;
+
+        // Drag & Drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => {
+            dropZone.addEventListener(e, (ev) => { ev.preventDefault(); ev.stopPropagation(); });
+        });
+        dropZone.ondragover = () => dropZone.classList.add('border-blue-500', 'bg-blue-500/5');
+        dropZone.ondragleave = () => dropZone.classList.remove('border-blue-500', 'bg-blue-500/5');
+        dropZone.ondrop = (e) => {
+            dropZone.classList.remove('border-blue-500', 'bg-blue-500/5');
+            fileInput.files = e.dataTransfer.files;
+            fileInput.dispatchEvent(new Event('change'));
+        };
+    </script>
+</body>
+</html>
